@@ -1,4 +1,5 @@
 import pytest
+from src.main.api.generators.data_generator import random_term_months, random_credit_amount_limited
 from src.main.api.generators.model_generator import RandomModelGenerator
 from src.main.api.models.create_user_request import CreateUserRequest
 from src.main.api.models.take_credit_request import TakeCreditRequest
@@ -21,8 +22,10 @@ def create_account_response(api_manager, credit_user_request):
 @pytest.fixture
 def taken_credit(api_manager, credit_user_request, create_account_response):
     account_id = create_account_response.id
-    amount_credit = 5000
-    term_months = 12
+    # Сумма кредита 5000-9000, а не 5000-15000: для повторного погашения баланс счёта
+    # должен быть равен сумме кредита, а один депозит не больше 9000
+    amount_credit = random_credit_amount_limited()
+    term_months = random_term_months()
     take_credit_request = TakeCreditRequest(
         accountId=account_id,
         amount=amount_credit,

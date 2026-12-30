@@ -11,7 +11,7 @@ class TestCreateAccount:
     def test_create_account(self, db_session: Session, api_manager: ApiManager, create_user_request: CreateUserRequest):
         response = api_manager.user_steps.create_account(create_user_request)
 
-        assert response.balance == 0
+        assert response.balance == 0, 'Баланс нового счёта не равен нулю'
 
         account_from_db = Account.get_account_by_db(db_session, response.id)
 
@@ -30,7 +30,9 @@ class TestCreateAccount:
 
         response = api_manager.user_steps.create_account_over_limit(create_user_request)
 
-        assert response.json()["error"] == "User already has maximum number of accounts(2)"
+        assert response.json()["error"] == "User already has maximum number of accounts(2)", (
+            'Текст ошибки при превышении лимита счетов неверный'
+        )
 
         user_from_db = User.get_user_by_username(db_session, create_user_request.username)
         accounts_count = Account.count_accounts_by_user_id(db_session, user_from_db.id)

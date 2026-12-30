@@ -20,8 +20,8 @@ class TestCreateUser:
     ):
         response = api_manager.admin_steps.create_user(create_user_request)
 
-        assert create_user_request.username == response.username
-        assert create_user_request.role == response.role
+        assert create_user_request.username == response.username, 'Имя в ответе не совпадает с именем из запроса'
+        assert create_user_request.role == response.role, 'Роль в ответе не совпадает с ролью из запроса'
 
         user_from_db = User.get_user_by_username(db_session, create_user_request.username)
         assert user_from_db.username == create_user_request.username, 'Созданного пользователя нет в БД'
